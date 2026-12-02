@@ -1,0 +1,47 @@
+import type { Epreuve, QuestionType } from './types';
+
+export const THEMES = [
+  'Finances publiques',
+  'Budget de l’État',
+  'Fiscalité',
+  'Comptabilité publique',
+  'Finances locales',
+  'Finances sociales',
+  'Dette et déficit',
+  'Union européenne',
+  'Contrôle et évaluation',
+];
+
+export const TYPE_LABELS: Record<QuestionType, string> = {
+  qrc: 'Question à réponse courte',
+  'cas-pratique': 'Cas pratique',
+  commentaire: 'Commentaire de texte',
+  'note-de-synthese': 'Note de synthèse',
+  'question-argumentee': 'Question argumentée',
+  'question-de-cours': 'Question de cours',
+};
+
+export const EPREUVE_LABELS: Record<Epreuve, string> = {
+  epreuve1: 'Épreuve 1 — Note de synthèse',
+  epreuve2: 'Épreuve 2 — QCM & QRC',
+};
+
+export const EPREUVE_SHORT: Record<Epreuve, string> = {
+  epreuve1: 'Épreuve 1',
+  epreuve2: 'Épreuve 2',
+};
+
+export const QUESTION_TYPES: QuestionType[] = [
+  'qrc',
+  'cas-pratique',
+  'commentaire',
+  'note-de-synthese',
+  'question-argumentee',
+  'question-de-cours',
+];
+
+/** Épreuve 2 : quatre questions à réponses courtes, 20 lignes maximum chacune. */
+export const QRC_LINE_LIMIT = 20;
+export const EXAM_EXERCISES = 4;
+export const EXAM_DURATION_SECONDS = 2 * 60 * 60 + 30 * 60;
+export const EXAM_BAREME_TOTAL = 20;

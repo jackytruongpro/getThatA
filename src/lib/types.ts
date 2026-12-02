@@ -1,0 +1,78 @@
+export type Epreuve = 'epreuve1' | 'epreuve2';
+
+export type QuestionType =
+  | 'qrc'
+  | 'cas-pratique'
+  | 'commentaire'
+  | 'note-de-synthese'
+  | 'question-argumentee'
+  | 'question-de-cours';
+
+export type SessionMode = 'theme' | 'exam';
+export type SessionStatus = 'in_progress' | 'completed' | 'abandoned';
+
+export interface Question {
+  id: string;
+  epreuve: Epreuve;
+  theme: string;
+  type: QuestionType;
+  statement: string;
+  expectedAnswer: string;
+  explanation: string;
+  bareme: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface QuestionInput {
+  epreuve: Epreuve;
+  theme: string;
+  type: QuestionType;
+  statement: string;
+  expectedAnswer: string;
+  explanation: string;
+  bareme: number;
+}
+
+export interface AnswerRecord {
+  id?: string;
+  questionId: string;
+  userAnswer: string;
+  selfScore: number | null;
+  maxScore: number;
+  position: number;
+}
+
+export interface Session {
+  id: string;
+  mode: SessionMode;
+  epreuve: Epreuve | null;
+  theme: string | null;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  durationSeconds: number;
+  status: SessionStatus;
+  startedAt: string;
+  completedAt: string | null;
+  answers: AnswerRecord[];
+}
+
+export interface SessionInput {
+  mode: SessionMode;
+  epreuve: Epreuve | null;
+  theme: string | null;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  durationSeconds: number;
+  status: SessionStatus;
+  startedAt: string;
+  answers: Array<{
+    questionId: string;
+    userAnswer: string;
+    selfScore: number | null;
+    maxScore: number;
+    position: number;
+  }>;
+}
