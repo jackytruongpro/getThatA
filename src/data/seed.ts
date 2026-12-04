@@ -1,11 +1,15 @@
 import type { Question } from '../lib/types';
+import { FINANCES_QUESTIONS } from './seed-finances';
+import { LOGIQUE_QUESTIONS } from './seed-logique';
+import { NUMERIQUE_QUESTIONS } from './seed-numerique';
 
 /**
  * Base de fiches de départ, construite à partir du format officiel du concours
  * externe d'inspecteur des finances publiques (épreuves 1 et 2, option Finances
- * publiques). Elle sera enrichie avec les sujets fournis par l'utilisateur.
+ * publiques), complétée par un renforcement thématique et des entraînements de
+ * logique et de culture numérique.
  */
-export const SEED_QUESTIONS: Question[] = [
+const CORE_QUESTIONS: Question[] = [
   {
     id: 'q-01-lolf',
     epreuve: 'epreuve2',
@@ -476,4 +480,15 @@ Repères — LOLF (performance), loi de programmation des finances publiques, Co
 
 Piège — Confondre « simplifier » et « réduire ». Une note de synthèse doit rendre compte de la pluralité des analyses du dossier, y compris des objections.`,
   },
+];
+
+/**
+ * Base complète : fiches de départ, renforcement Finances publiques,
+ * tests de logique et culture numérique.
+ */
+export const SEED_QUESTIONS: Question[] = [
+  ...CORE_QUESTIONS,
+  ...FINANCES_QUESTIONS,
+  ...LOGIQUE_QUESTIONS,
+  ...NUMERIQUE_QUESTIONS,
 ];

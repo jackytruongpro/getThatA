@@ -1,4 +1,4 @@
-export type Epreuve = 'epreuve1' | 'epreuve2';
+export type Epreuve = 'epreuve1' | 'epreuve2' | 'entrainement';
 
 export type QuestionType =
   | 'qrc'
@@ -6,7 +6,8 @@ export type QuestionType =
   | 'commentaire'
   | 'note-de-synthese'
   | 'question-argumentee'
-  | 'question-de-cours';
+  | 'question-de-cours'
+  | 'test-logique';
 
 export type SessionMode = 'theme' | 'exam';
 export type SessionStatus = 'in_progress' | 'completed' | 'abandoned';

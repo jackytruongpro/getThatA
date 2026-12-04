@@ -8,13 +8,16 @@ Trois usages : réviser thème par thème, composer un examen blanc chronométr�
 
 ## 1. État du contenu
 
-Les deux documents annoncés (sujets des épreuves 1 et 2 de l’année dernière, sans corrigés) **n’étaient pas joints** au moment de la construction. L’application est donc livrée avec une **base de départ de 19 fiches**, rédigées à partir du format officiel du concours et du programme de finances publiques :
+Les deux documents annoncés (sujets des épreuves 1 et 2 de l’année dernière, sans corrigés) **n’étaient pas joints** au moment de la construction. L’application est donc livrée avec une **base de 88 fiches**, rédigées à partir du format officiel du concours, du programme de finances publiques et des épreuves de logique et de culture numérique :
 
-- 16 fiches d’épreuve 2 (QRC, cas pratique),
-- 3 fiches d’épreuve 1 (notes de synthèse et question argumentée),
-- 9 thèmes : finances publiques, budget de l’État, fiscalité, comptabilité publique, finances locales, finances sociales, dette et déficit, Union européenne, contrôle et évaluation.
+- **45 fiches d’épreuve 2** : QRC, cas pratiques chiffrés, méthodologie de l’épreuve ;
+- **3 fiches d’épreuve 1** : notes de synthèse et question argumentée ;
+- **40 fiches d’entraînement** : 20 tests de logique et de raisonnement, 18 fiches de culture numérique, 2 fiches de méthodologie ;
+- **12 thèmes** : finances publiques, budget de l’État, fiscalité, comptabilité publique, finances locales, finances sociales, dette et déficit, Union européenne, contrôle et évaluation, logique et raisonnement, culture numérique, méthodologie.
 
 Ces fiches ne sont **pas** les sujets officiels : ce sont des exercices d’entraînement avec réponse attendue, explication de méthode, notions clés, repères juridiques et pièges. Elles sont entièrement modifiables depuis l’onglet **Fiches**. Dès que les deux sujets sont fournis, ils peuvent remplacer ou compléter cette base, fiche par fiche.
+
+Les données chiffrées (dette, déficit, taux, prélèvements obligatoires) sont datées de fin 2024 et données comme ordres de grandeur : actualisez-les avec les documents budgétaires les plus récents avant l’oral.
 
 ## 2. Le concours modélisé
 
@@ -62,7 +65,9 @@ VITE_SUPABASE_ANON_KEY=votre_cle_anon
 
 5. Relancez `bun run dev`. L’indicateur « Supabase connecté » apparaît dans la barre latérale.
 
-Au premier chargement, si la table `questions` est vide, l’application y charge automatiquement la base de 19 fiches. Un indicateur stocké dans le navigateur évite de la recharger ensuite.
+Au premier chargement, si la table `questions` est vide, l’application y charge automatiquement la base de 88 fiches. Si la table contient déjà des fiches, les nouvelles fiches de la base sont ajoutées sans écraser les fiches modifiées ni celles créées depuis l’interface. Un indicateur de version stocké dans le navigateur évite de rejouer l’opération à chaque chargement.
+
+En mode local, les nouvelles fiches sont également fusionnées dans le stockage existant au premier rechargement après une mise à jour de la base.
 
 **Migration des données locales :** les sessions déjà enregistrées dans le navigateur ne sont pas transférées automatiquement vers Supabase. Elles restent consultables en mode local ; pour un suivi unique, commencez les nouvelles sessions après la connexion.
 
@@ -70,7 +75,7 @@ Au premier chargement, si la table `questions` est vide, l’application y charg
 
 ### Tables
 
-- **`questions`** — `epreuve` (`epreuve1`/`epreuve2`), `theme`, `type` (`qrc`, `cas-pratique`, `commentaire`, `note-de-synthese`, `question-argumentee`, `question-de-cours`), `statement`, `expected_answer`, `explanation`, `bareme`, horodatages.
+- **`questions`** — `epreuve` (`epreuve1`/`epreuve2`/`entrainement`), `theme`, `type` (`qrc`, `cas-pratique`, `commentaire`, `note-de-synthese`, `question-argumentee`, `question-de-cours`, `test-logique`), `statement`, `expected_answer`, `explanation`, `bareme`, horodatages.
 - **`sessions`** — `mode` (`theme`/`exam`), `epreuve`, `theme`, `score`, `max_score`, `percentage`, `duration_seconds`, `status` (`in_progress`/`completed`/`abandoned`), `started_at`, `completed_at`.
 - **`answers`** — une ligne par question d’une session : `session_id`, `question_id`, `user_answer`, `self_score`, `max_score`, `position`. Contrainte d’unicité `(session_id, question_id)`. Si une fiche est supprimée, `question_id` passe à `NULL` et l’historique de la session est conservé.
 
@@ -101,7 +106,10 @@ src/
     ExamView.tsx          examen blanc chronométré, correction, notation
     Library.tsx           liste, lecture, création, édition, suppression
     ui.tsx                notation, jauge, modale, dialogue de stockage
-  data/seed.ts            base de fiches initiale
+  data/seed.ts            base de fiches initiale (assemblage)
+  data/seed-finances.ts   renforcement Finances publiques
+  data/seed-logique.ts    tests de logique et de raisonnement
+  data/seed-numerique.ts  culture numérique et cybersécurité
   lib/
     types.ts              modèle de données
     constants.ts          thèmes, libellés, constantes d’épreuve

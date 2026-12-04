@@ -176,6 +176,7 @@ export function Library({
               >
                 <option value="epreuve2">Épreuve 2</option>
                 <option value="epreuve1">Épreuve 1</option>
+                <option value="entrainement">Entraînement</option>
               </select>
             </label>
 
@@ -352,6 +353,7 @@ export function Library({
           <option value="all">Toutes les épreuves</option>
           <option value="epreuve1">Épreuve 1</option>
           <option value="epreuve2">Épreuve 2</option>
+          <option value="entrainement">Entraînement</option>
         </select>
         <select
           value={filterTheme}

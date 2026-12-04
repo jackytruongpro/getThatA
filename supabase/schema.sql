@@ -22,7 +22,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.questions (
   id              uuid primary key default gen_random_uuid(),
   user_id         uuid default auth.uid() references auth.users (id) on delete cascade,
-  epreuve         text not null check (epreuve in ('epreuve1', 'epreuve2')),
+  epreuve         text not null check (epreuve in ('epreuve1', 'epreuve2', 'entrainement')),
   theme           text not null check (length(trim(theme)) > 0),
   type            text not null check (type in (
                     'qrc',
@@ -30,7 +30,8 @@ create table if not exists public.questions (
                     'commentaire',
                     'note-de-synthese',
                     'question-argumentee',
-                    'question-de-cours'
+                    'question-de-cours',
+                    'test-logique'
                   )),
   statement       text not null check (length(trim(statement)) > 0),
   expected_answer text not null check (length(trim(expected_answer)) > 0),
@@ -41,7 +42,7 @@ create table if not exists public.questions (
 );
 
 comment on table  public.questions is 'Fiches de révision : énoncé, réponse attendue, explication pédagogique et barème.';
-comment on column public.questions.epreuve is 'epreuve1 = note de synthèse + question argumentée ; epreuve2 = QCM + QRC.';
+comment on column public.questions.epreuve is 'epreuve1 = note de synthèse + question argumentée ; epreuve2 = QCM + QRC ; entrainement = logique et culture numérique.';
 comment on column public.questions.bareme is 'Barème de la question, en points (les QRC valent 5 points, une note 20).';
 
 -- ----------------------------------------------------------------------------
@@ -51,7 +52,7 @@ create table if not exists public.sessions (
   id               uuid primary key default gen_random_uuid(),
   user_id          uuid default auth.uid() references auth.users (id) on delete cascade,
   mode             text not null check (mode in ('theme', 'exam')),
-  epreuve          text check (epreuve in ('epreuve1', 'epreuve2')),
+  epreuve          text check (epreuve in ('epreuve1', 'epreuve2', 'entrainement')),
   theme            text,
   score            numeric(6, 2) not null default 0 check (score >= 0),
   max_score        numeric(6, 2) not null default 0 check (max_score >= 0),
@@ -65,6 +66,25 @@ create table if not exists public.sessions (
 );
 
 comment on table public.sessions is 'Une session de révision thématique ou un examen blanc, avec son score et sa durée.';
+
+-- Migration des contraintes pour les bases déjà créées (script relançable).
+alter table public.questions drop constraint if exists questions_epreuve_check;
+alter table public.questions add constraint questions_epreuve_check
+  check (epreuve in ('epreuve1', 'epreuve2', 'entrainement'));
+alter table public.questions drop constraint if exists questions_type_check;
+alter table public.questions add constraint questions_type_check
+  check (type in (
+    'qrc',
+    'cas-pratique',
+    'commentaire',
+    'note-de-synthese',
+    'question-argumentee',
+    'question-de-cours',
+    'test-logique'
+  ));
+alter table public.sessions drop constraint if exists sessions_epreuve_check;
+alter table public.sessions add constraint sessions_epreuve_check
+  check (epreuve in ('epreuve1', 'epreuve2', 'entrainement'));
 
 -- ----------------------------------------------------------------------------
 -- 3. Réponses : historique saisi et auto-évaluation

@@ -23,6 +23,9 @@ export const supabaseHost = supabaseUrl ? supabaseUrl.replace(/^https?:\/\//, ''
 
 const QUESTIONS_KEY = 'getthata.questions.v1';
 const SESSIONS_KEY = 'getthata.sessions.v1';
+const SEED_VERSION = 4;
+const SEED_VERSION_KEY = 'getthata.seed.version';
+const REMOTE_SEED_VERSION_KEY = `getthata.remote-seed.version.${supabaseHost ?? 'default'}`;
 
 function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -56,7 +59,8 @@ function fail(context: string, error: SupabaseError): never {
   } else if (error.code === '42501') {
     hint = ' Les droits ou les politiques RLS refusent l’opération : vérifiez supabase/schema.sql.';
   } else if (error.code === '23514') {
-    hint = ' Une valeur ne respecte pas les contraintes de la base.';
+    hint =
+      ' Une valeur ne respecte pas les contraintes de la base. Réexécutez supabase/schema.sql pour mettre à jour les contraintes (épreuve « entrainement », type « test-logique »).';
   }
   throw new Error(`${context} — ${error.message}.${hint}`);
 }
@@ -180,9 +184,9 @@ async function ensureRemoteSeed(client: SupabaseClient): Promise<void> {
   if (remoteSeed) return remoteSeed;
 
   remoteSeed = (async () => {
-    const flag = `getthata.remote-seeded.${supabaseHost ?? 'default'}`;
     try {
-      if (localStorage.getItem(flag) === '1') return;
+      const storedVersion = Number(localStorage.getItem(REMOTE_SEED_VERSION_KEY) ?? 0);
+      if (storedVersion >= SEED_VERSION) return;
 
       const { count, error } = await client
         .from('questions')
@@ -194,8 +198,21 @@ async function ensureRemoteSeed(client: SupabaseClient): Promise<void> {
           .from('questions')
           .insert(SEED_QUESTIONS.map(seedRow));
         if (insertError) fail('Chargement de la base initiale', insertError);
+      } else {
+        const { data, error: listError } = await client.from('questions').select('statement');
+        if (listError) fail('Lecture des fiches', listError);
+        const known = new Set(
+          (data as Array<{ statement: string }>).map((row) => row.statement),
+        );
+        const missing = SEED_QUESTIONS.filter((question) => !known.has(question.statement));
+        if (missing.length > 0) {
+          const { error: insertError } = await client
+            .from('questions')
+            .insert(missing.map(seedRow));
+          if (insertError) fail('Ajout des nouvelles fiches', insertError);
+        }
       }
-      localStorage.setItem(flag, '1');
+      localStorage.setItem(REMOTE_SEED_VERSION_KEY, String(SEED_VERSION));
     } catch (error) {
       remoteSeed = null;
       throw error;
@@ -223,8 +240,22 @@ export async function listQuestions(): Promise<Question[]> {
   const stored = readLocal<Question[] | null>(QUESTIONS_KEY, null);
   if (stored === null) {
     writeLocal(QUESTIONS_KEY, SEED_QUESTIONS);
+    localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
     return [...SEED_QUESTIONS];
   }
+
+  // Les nouvelles fiches de la base sont ajoutées aux données déjà présentes,
+  // sans écraser les fiches modifiées ni les fiches créées par l’utilisateur.
+  const storedVersion = Number(localStorage.getItem(SEED_VERSION_KEY) ?? 0);
+  if (storedVersion < SEED_VERSION) {
+    const known = new Set(stored.map((question) => question.id));
+    const additions = SEED_QUESTIONS.filter((question) => !known.has(question.id));
+    const merged = additions.length > 0 ? [...stored, ...additions] : stored;
+    writeLocal(QUESTIONS_KEY, merged);
+    localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
+    return merged;
+  }
+
   return stored;
 }
 

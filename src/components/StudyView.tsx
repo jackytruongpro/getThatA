@@ -219,7 +219,8 @@ export function StudyView({
               >
                 <option value="epreuve2">Épreuve 2 — QCM & QRC</option>
                 <option value="epreuve1">Épreuve 1 — Note de synthèse</option>
-                <option value="all">Les deux épreuves</option>
+                <option value="entrainement">Entraînement — Logique & culture numérique</option>
+                <option value="all">Toutes les fiches</option>
               </select>
             </label>
 
