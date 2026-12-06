@@ -23,7 +23,7 @@ export const supabaseHost = supabaseUrl ? supabaseUrl.replace(/^https?:\/\//, ''
 
 const QUESTIONS_KEY = 'getthata.questions.v1';
 const SESSIONS_KEY = 'getthata.sessions.v1';
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 const SEED_VERSION_KEY = 'getthata.seed.version';
 const REMOTE_SEED_VERSION_KEY = `getthata.remote-seed.version.${supabaseHost ?? 'default'}`;
 
@@ -77,6 +77,7 @@ interface QuestionRow {
   statement: string;
   expected_answer: string;
   explanation: string | null;
+  example: string | null;
   bareme: number | string;
   created_at: string;
   updated_at: string;
@@ -115,6 +116,7 @@ function toQuestion(row: QuestionRow): Question {
     statement: row.statement,
     expectedAnswer: row.expected_answer,
     explanation: row.explanation ?? '',
+    example: row.example ?? '',
     bareme: Number(row.bareme),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -158,6 +160,7 @@ function questionPayload(input: QuestionInput) {
     statement: input.statement,
     expected_answer: input.expectedAnswer,
     explanation: input.explanation,
+    example: input.example,
     bareme: input.bareme,
   };
 }
@@ -170,6 +173,7 @@ function seedRow(question: Question) {
     statement: question.statement,
     expected_answer: question.expectedAnswer,
     explanation: question.explanation,
+    example: question.example ?? '',
     bareme: question.bareme,
   };
 }
@@ -199,17 +203,40 @@ async function ensureRemoteSeed(client: SupabaseClient): Promise<void> {
           .insert(SEED_QUESTIONS.map(seedRow));
         if (insertError) fail('Chargement de la base initiale', insertError);
       } else {
-        const { data, error: listError } = await client.from('questions').select('statement');
+        const { data, error: listError } = await client
+          .from('questions')
+          .select('id, statement, example');
         if (listError) fail('Lecture des fiches', listError);
-        const known = new Set(
-          (data as Array<{ statement: string }>).map((row) => row.statement),
-        );
+
+        const rows = data as Array<{ id: string; statement: string; example: string | null }>;
+        const known = new Set(rows.map((row) => row.statement));
         const missing = SEED_QUESTIONS.filter((question) => !known.has(question.statement));
         if (missing.length > 0) {
           const { error: insertError } = await client
             .from('questions')
             .insert(missing.map(seedRow));
           if (insertError) fail('Ajout des nouvelles fiches', insertError);
+        }
+
+        // Complète les exemples concrets des fiches créées avant leur ajout,
+        // sans toucher aux fiches modifiées ni à celles créées par l’utilisateur.
+        const seedByStatement = new Map(
+          SEED_QUESTIONS.map((question) => [question.statement, question]),
+        );
+        const toFill = rows.flatMap((row) => {
+          if ((row.example ?? '').trim()) return [];
+          const seed = seedByStatement.get(row.statement);
+          return seed?.example ? [{ id: row.id, example: seed.example }] : [];
+        });
+
+        for (let start = 0; start < toFill.length; start += 10) {
+          const results = await Promise.all(
+            toFill.slice(start, start + 10).map((item) =>
+              client.from('questions').update({ example: item.example }).eq('id', item.id),
+            ),
+          );
+          const failure = results.find((result) => result.error);
+          if (failure?.error) fail('Mise à jour des exemples', failure.error);
         }
       }
       localStorage.setItem(REMOTE_SEED_VERSION_KEY, String(SEED_VERSION));
@@ -247,16 +274,33 @@ export async function listQuestions(): Promise<Question[]> {
   // Les nouvelles fiches de la base sont ajoutées aux données déjà présentes,
   // sans écraser les fiches modifiées ni les fiches créées par l’utilisateur.
   const storedVersion = Number(localStorage.getItem(SEED_VERSION_KEY) ?? 0);
+  const known = new Set(stored.map((question) => question.id));
+  const additions =
+    storedVersion < SEED_VERSION
+      ? SEED_QUESTIONS.filter((question) => !known.has(question.id))
+      : [];
+  const seedById = new Map(SEED_QUESTIONS.map((question) => [question.id, question]));
+
+  // Complète l’exemple concret des fiches enregistrées avant son ajout, sans
+  // écraser les autres champs éventuellement modifiés par l’utilisateur. Ce
+  // contrôle est rejoué à chaque chargement : il répare aussi un état local
+  // incomplet, par exemple après une sauvegarde interrompue.
+  let changed = additions.length > 0;
+  const enriched = stored.map((question) => {
+    if ((question.example ?? '').trim()) return question;
+    const seed = seedById.get(question.id);
+    if (!seed?.example) return question;
+    changed = true;
+    return { ...question, example: seed.example };
+  });
+
+  const merged = additions.length > 0 ? [...enriched, ...additions] : enriched;
+  if (changed) writeLocal(QUESTIONS_KEY, merged);
   if (storedVersion < SEED_VERSION) {
-    const known = new Set(stored.map((question) => question.id));
-    const additions = SEED_QUESTIONS.filter((question) => !known.has(question.id));
-    const merged = additions.length > 0 ? [...stored, ...additions] : stored;
-    writeLocal(QUESTIONS_KEY, merged);
     localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
-    return merged;
   }
 
-  return stored;
+  return merged;
 }
 
 export async function createQuestion(input: QuestionInput): Promise<Question> {

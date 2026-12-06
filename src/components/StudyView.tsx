@@ -431,6 +431,13 @@ export function StudyView({
             <p className="prose">{current.expectedAnswer}</p>
           </div>
 
+          {current.example && current.example.trim() ? (
+            <div className="corrige-block corrige-block--example">
+              <h3 className="corrige-label">Un exemple concret</h3>
+              <p className="prose">{current.example}</p>
+            </div>
+          ) : null}
+
           <div className="corrige-block">
             <h3 className="corrige-label">Comprendre & retenir</h3>
             <p className="prose">{current.explanation}</p>

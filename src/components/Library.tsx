@@ -18,6 +18,7 @@ const EMPTY_DRAFT: QuestionInput = {
   statement: '',
   expectedAnswer: '',
   explanation: '',
+  example: '',
   bareme: 5,
 };
 
@@ -52,7 +53,7 @@ export function Library({
         const matchesTheme = filterTheme === 'all' || question.theme === filterTheme;
         const matchesSearch =
           needle === '' ||
-          `${question.statement} ${question.theme} ${question.expectedAnswer}`
+          `${question.statement} ${question.theme} ${question.expectedAnswer} ${question.example ?? ''}`
             .toLowerCase()
             .includes(needle);
         return matchesEpreuve && matchesTheme && matchesSearch;
@@ -83,6 +84,7 @@ export function Library({
       statement: question.statement,
       expectedAnswer: question.expectedAnswer,
       explanation: question.explanation,
+      example: question.example ?? '',
       bareme: question.bareme,
     });
     setError(null);
@@ -244,6 +246,16 @@ export function Library({
           </label>
 
           <label className="field">
+            <span>Exemple concret</span>
+            <textarea
+              rows={8}
+              value={draft.example}
+              onChange={(event) => setDraft({ ...draft, example: event.target.value })}
+              placeholder="Une mise en situation réelle et chiffrée : une commune, une entreprise, un service, un usager…"
+            />
+          </label>
+
+          <label className="field">
             <span>Explication pédagogique</span>
             <textarea
               rows={12}
@@ -300,6 +312,15 @@ export function Library({
           </div>
           <p className="prose">{selected.expectedAnswer}</p>
         </section>
+
+        {selected.example && selected.example.trim() ? (
+          <section className="panel panel--example">
+            <div className="panel-head">
+              <h2>Un exemple concret</h2>
+            </div>
+            <p className="prose">{selected.example}</p>
+          </section>
+        ) : null}
 
         <section className="panel">
           <div className="panel-head">

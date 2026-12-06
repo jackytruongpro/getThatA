@@ -945,6 +945,23 @@ textarea {
   border-top: 1px solid var(--line);
 }
 
+.corrige-block.corrige-block--example {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: var(--accent-wash);
+  border-top: 0;
+  border-left: 2px solid var(--accent);
+}
+
+.corrige-block--example .corrige-label {
+  margin-bottom: 8px;
+}
+
+.panel--example {
+  background: var(--accent-wash);
+  border-color: #d7ded2;
+}
+
 .corrige-label {
   font-size: 10px;
   font-weight: 600;

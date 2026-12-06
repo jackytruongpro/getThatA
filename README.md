@@ -15,7 +15,7 @@ Les deux documents annoncés (sujets des épreuves 1 et 2 de l’année dernièr
 - **40 fiches d’entraînement** : 20 tests de logique et de raisonnement, 18 fiches de culture numérique, 2 fiches de méthodologie ;
 - **12 thèmes** : finances publiques, budget de l’État, fiscalité, comptabilité publique, finances locales, finances sociales, dette et déficit, Union européenne, contrôle et évaluation, logique et raisonnement, culture numérique, méthodologie.
 
-Ces fiches ne sont **pas** les sujets officiels : ce sont des exercices d’entraînement avec réponse attendue, explication de méthode, notions clés, repères juridiques et pièges. Elles sont entièrement modifiables depuis l’onglet **Fiches**. Dès que les deux sujets sont fournis, ils peuvent remplacer ou compléter cette base, fiche par fiche.
+Ces fiches ne sont **pas** les sujets officiels : ce sont des exercices d’entraînement avec réponse attendue, explication de méthode, notions clés, repères juridiques et pièges. Chaque fiche comporte en outre un **exemple concret** — une commune, une entreprise, un service ou un usager — pour se projeter dans une situation réelle et retenir la notion par le cas. Elles sont entièrement modifiables depuis l’onglet **Fiches**. Dès que les deux sujets sont fournis, ils peuvent remplacer ou compléter cette base, fiche par fiche.
 
 Les données chiffrées (dette, déficit, taux, prélèvements obligatoires) sont datées de fin 2024 et données comme ordres de grandeur : actualisez-les avec les documents budgétaires les plus récents avant l’oral.
 
@@ -110,6 +110,7 @@ src/
   data/seed-finances.ts   renforcement Finances publiques
   data/seed-logique.ts    tests de logique et de raisonnement
   data/seed-numerique.ts  culture numérique et cybersécurité
+  data/examples/          exemples concrets, un par fiche
   lib/
     types.ts              modèle de données
     constants.ts          thèmes, libellés, constantes d’épreuve

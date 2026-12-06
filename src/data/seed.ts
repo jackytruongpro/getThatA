@@ -1,4 +1,5 @@
 import type { Question } from '../lib/types';
+import { EXAMPLES } from './examples';
 import { FINANCES_QUESTIONS } from './seed-finances';
 import { LOGIQUE_QUESTIONS } from './seed-logique';
 import { NUMERIQUE_QUESTIONS } from './seed-numerique';
@@ -491,4 +492,7 @@ export const SEED_QUESTIONS: Question[] = [
   ...FINANCES_QUESTIONS,
   ...LOGIQUE_QUESTIONS,
   ...NUMERIQUE_QUESTIONS,
-];
+].map((question) => ({
+  ...question,
+  example: question.example ?? EXAMPLES[question.id] ?? '',
+}));

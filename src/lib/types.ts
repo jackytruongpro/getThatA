@@ -20,6 +20,8 @@ export interface Question {
   statement: string;
   expectedAnswer: string;
   explanation: string;
+  /** Mise en situation concrète : un cas réel qui incarne la notion. */
+  example?: string;
   bareme: number;
   createdAt?: string;
   updatedAt?: string;
@@ -32,6 +34,7 @@ export interface QuestionInput {
   statement: string;
   expectedAnswer: string;
   explanation: string;
+  example: string;
   bareme: number;
 }
 
