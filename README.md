@@ -8,16 +8,19 @@ Trois usages : réviser thème par thème, composer un examen blanc chronométr�
 
 ## 1. État du contenu
 
-Les deux documents annoncés (sujets des épreuves 1 et 2 de l’année dernière, sans corrigés) **n’étaient pas joints** au moment de la construction. L’application est donc livrée avec une **base de 88 fiches**, rédigées à partir du format officiel du concours, du programme de finances publiques et des épreuves de logique et de culture numérique :
+Les deux documents annoncés (sujets des épreuves 1 et 2 de l’année dernière, sans corrigés) **n’étaient pas joints** au moment de la construction. L’application est donc livrée avec une **base de 226 fiches**, rédigées à partir du format officiel du concours, du programme de finances publiques, des épreuves de logique et de culture numérique, et des **sujets officiels 2025 et 2026 de l’épreuve 2** :
 
 - **45 fiches d’épreuve 2** : QRC, cas pratiques chiffrés, méthodologie de l’épreuve ;
 - **3 fiches d’épreuve 1** : notes de synthèse et question argumentée ;
 - **40 fiches d’entraînement** : 20 tests de logique et de raisonnement, 18 fiches de culture numérique, 2 fiches de méthodologie ;
-- **12 thèmes** : finances publiques, budget de l’État, fiscalité, comptabilité publique, finances locales, finances sociales, dette et déficit, Union européenne, contrôle et évaluation, logique et raisonnement, culture numérique, méthodologie.
+- **49 fiches d’annales 2026** : les 45 questions de QCM et les 4 questions à réponses courtes du sujet officiel de l’épreuve 2, option Finances publiques, avec les figures du sujet (puzzle logique, schéma de la section de fonctionnement), un corrigé, une explication et un exemple concret. Elles sont regroupées dans l’espace **Annales 2026** et exclues des sessions ordinaires et de l’examen blanc.
+- **49 fiches d’annales 2025** : les 45 questions de QCM et les 4 questions à réponses courtes du sujet 2025 (sujet zéro du nouveau format), avec les figures officielles des questions 31, 33 et 39, un corrigé, une explication et un exemple concret. Elles sont regroupées dans l’espace **Annales**, onglet *Sujet 2025*, et exclues des sessions ordinaires et de l’examen blanc.
+- **40 fiches du kit QRC** : la méthode de l’épreuve (structure en quatre blocs, plans par verbe de consigne, syllogisme du cas pratique, gestion des 2 h 30, erreurs à éviter), les fondamentaux chiffrés, les thématiques (collectivités, sécurité sociale, comptabilité, contrôle, fiscalité, budget de l’UE) et dix QRC types entièrement corrigées. Elles sont regroupées dans l’espace **Kit QRC** et exclues des sessions ordinaires et de l’examen blanc.
+- **14 thèmes** : finances publiques, budget de l’État, fiscalité, comptabilité publique, finances locales, finances sociales, dette et déficit, Union européenne, contrôle et évaluation, environnement administratif, logique et raisonnement, culture numérique, anglais, méthodologie.
 
 Ces fiches ne sont **pas** les sujets officiels : ce sont des exercices d’entraînement avec réponse attendue, explication de méthode, notions clés, repères juridiques et pièges. Chaque fiche comporte en outre un **exemple concret** — une commune, une entreprise, un service ou un usager — pour se projeter dans une situation réelle et retenir la notion par le cas. Elles sont entièrement modifiables depuis l’onglet **Fiches**. Dès que les deux sujets sont fournis, ils peuvent remplacer ou compléter cette base, fiche par fiche.
 
-Les données chiffrées (dette, déficit, taux, prélèvements obligatoires) sont datées de fin 2024 et données comme ordres de grandeur : actualisez-les avec les documents budgétaires les plus récents avant l’oral.
+Les données chiffrées (dette, déficit, taux, prélèvements obligatoires) sont datées de fin 2025 — déficit de 5,1 % du PIB, dette de 115,7 % du PIB, charge de la dette de 64,7 Md€ — et les prévisions 2026 sont signalées comme telles : actualisez-les avec les documents budgétaires les plus récents avant l’oral.
 
 ## 2. Le concours modélisé
 
@@ -65,7 +68,7 @@ VITE_SUPABASE_ANON_KEY=votre_cle_anon
 
 5. Relancez `bun run dev`. L’indicateur « Supabase connecté » apparaît dans la barre latérale.
 
-Au premier chargement, si la table `questions` est vide, l’application y charge automatiquement la base de 88 fiches. Si la table contient déjà des fiches, les nouvelles fiches de la base sont ajoutées sans écraser les fiches modifiées ni celles créées depuis l’interface. Un indicateur de version stocké dans le navigateur évite de rejouer l’opération à chaque chargement.
+Au premier chargement, si la table `questions` est vide, l’application y charge automatiquement la base de 226 fiches. Si la table contient déjà des fiches, les nouvelles fiches de la base sont ajoutées sans écraser les fiches modifiées ni celles créées depuis l’interface. Un indicateur de version stocké dans le navigateur évite de rejouer l’opération à chaque chargement.
 
 En mode local, les nouvelles fiches sont également fusionnées dans le stockage existant au premier rechargement après une mise à jour de la base.
 
@@ -103,6 +106,7 @@ src/
     Sidebar.tsx           navigation, état du stockage
     Dashboard.tsx         indicateurs, courbe SVG, progression par thème
     StudyView.tsx         session par thème, corrigé, auto-évaluation
+    AnnalesView.tsx       espace dédié au sujet officiel 2026
     ExamView.tsx          examen blanc chronométré, correction, notation
     Library.tsx           liste, lecture, création, édition, suppression
     ui.tsx                notation, jauge, modale, dialogue de stockage
@@ -110,6 +114,7 @@ src/
   data/seed-finances.ts   renforcement Finances publiques
   data/seed-logique.ts    tests de logique et de raisonnement
   data/seed-numerique.ts  culture numérique et cybersécurité
+  data/annales-2026/      sujet officiel 2026 : 45 QCM et 4 QRC
   data/examples/          exemples concrets, un par fiche
   lib/
     types.ts              modèle de données
@@ -136,3 +141,13 @@ Le stockage est abstrait dans `lib/repo.ts` : les vues ne connaissent que les fo
 - La notation repose sur l’auto-évaluation : elle mesure la progression, pas une note de jury.
 - Le QCM de l’épreuve 2 n’est pas couvert.
 - En mode local, les données sont liées au navigateur et peuvent être effacées avec les données du site.
+
+## 9. Exports
+
+`bun scripts/export-questions.ts` génère, à partir de la base de fiches :
+
+- `exports/questions.json` : toutes les fiches (id, source, épreuve, thème, type, barème, énoncé, réponse attendue, explication, exemple, image) ;
+- `exports/questions.csv` : les mêmes données, prêtes pour un tableur ;
+- `exports/images/` : copie des figures référencées par les fiches (sujet 2026 et sujet 2025).
+
+Le script se relance après toute modification du contenu ; il ne modifie jamais la base elle-même.

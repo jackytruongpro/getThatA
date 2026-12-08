@@ -37,6 +37,8 @@ create table if not exists public.questions (
   expected_answer text not null check (length(trim(expected_answer)) > 0),
   explanation     text not null default '',
   example         text not null default '',
+  source          text,
+  image           text not null default '',
   bareme          numeric(4, 1) not null default 5 check (bareme > 0),
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
@@ -45,10 +47,14 @@ create table if not exists public.questions (
 comment on table  public.questions is 'Fiches de révision : énoncé, réponse attendue, explication pédagogique et barème.';
 comment on column public.questions.epreuve is 'epreuve1 = note de synthèse + question argumentée ; epreuve2 = QCM + QRC ; entrainement = logique et culture numérique.';
 comment on column public.questions.example is 'Mise en situation concrète : un cas réel qui incarne la notion.';
+comment on column public.questions.source is 'Sujet d’annales d’origine, par exemple annales-2026.';
+comment on column public.questions.image is 'Chemin d’une figure du sujet, servie depuis /public.';
 comment on column public.questions.bareme is 'Barème de la question, en points (les QRC valent 5 points, une note 20).';
 
--- Migration : exemples concrets sur les bases déjà créées.
+-- Migration : exemples concrets et rattachement aux annales sur les bases existantes.
 alter table public.questions add column if not exists example text not null default '';
+alter table public.questions add column if not exists source text;
+alter table public.questions add column if not exists image text not null default '';
 
 -- ----------------------------------------------------------------------------
 -- 2. Sessions : révisions par thème et examens blancs

@@ -22,7 +22,7 @@ export function ScoreInput({
   onChange: (value: number | null) => void;
   label?: string;
 }) {
-  const steps = [0, 0.25, 0.5, 0.75, 1];
+  const steps = max <= 1 ? [0, 1] : [0, 0.25, 0.5, 0.75, 1];
 
   return (
     <div className="score">
@@ -46,7 +46,7 @@ export function ScoreInput({
               aria-pressed={active}
               onClick={() => onChange(step)}
             >
-              {ratio === 0 ? '0' : `${Math.round(ratio * 100)} %`}
+              {max <= 1 ? (ratio === 0 ? '0' : '1') : ratio === 0 ? '0' : `${Math.round(ratio * 100)} %`}
             </button>
           );
         })}

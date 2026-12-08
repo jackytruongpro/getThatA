@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   EPREUVE_SHORT,
   QRC_LINE_LIMIT,
@@ -32,16 +32,26 @@ export function StudyView({
   presetTheme,
   onSaved,
   onGoDashboard,
+  annalesMode = null,
+  onExit,
+  autoStart = false,
+  backLabel,
 }: {
   questions: Question[];
   presetTheme: string | null;
   onSaved: () => Promise<void>;
   onGoDashboard: () => void;
+  annalesMode?: 'all' | 'qcm' | 'qrc' | null;
+  onExit?: () => void;
+  /** Démarre immédiatement toutes les fiches transmises (kit QRC, annales). */
+  autoStart?: boolean;
+  backLabel?: string;
 }) {
+  const auto = Boolean(annalesMode) || autoStart;
   const [phase, setPhase] = useState<Phase>('setup');
-  const [epreuve, setEpreuve] = useState<EpreuveFilter>('epreuve2');
+  const [epreuve, setEpreuve] = useState<EpreuveFilter>(auto ? 'all' : 'epreuve2');
   const [theme, setTheme] = useState<string>(presetTheme ?? 'all');
-  const [count, setCount] = useState<number>(8);
+  const [count, setCount] = useState<number>(auto ? 0 : 8);
 
   const [items, setItems] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
@@ -109,6 +119,14 @@ export function StudyView({
     setPhase('run');
     window.scrollTo({ top: 0 });
   }
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+        if (!auto || autoStarted.current || pool.length === 0) return;
+    autoStarted.current = true;
+
+    start();
+  }, [auto, pool.length]);
 
   function reset() {
     setPhase('setup');
@@ -195,6 +213,12 @@ export function StudyView({
   if (phase === 'setup') {
     return (
       <div className="view">
+        {auto && onExit ? (
+          <button type="button" className="back-link" onClick={onExit}>
+            ← {backLabel ?? 'Retour aux annales 2026'}
+          </button>
+        ) : null}
+
         <header className="view-head">
           <span className="overline">Révision</span>
           <h1>Réviser par thème</h1>
@@ -395,13 +419,21 @@ export function StudyView({
 
         <p className="question-statement">{current.statement}</p>
 
+        {current.image ? (
+          <img className="question-figure" src={current.image} alt="Figure du sujet" />
+        ) : null}
+
         <label className="field answer-field">
           <span>Votre réponse</span>
           <textarea
             value={draft.text}
             onChange={(event) => updateDraft(current.id, { text: event.target.value })}
-            placeholder={PLACEHOLDER}
-            rows={current.type === 'note-de-synthese' ? 16 : 10}
+            placeholder={
+              current.type === 'qcm'
+                ? 'Indiquez votre réponse (1, 2, 3 ou 4), puis justifiez si vous le souhaitez.'
+                : PLACEHOLDER
+            }
+            rows={current.type === 'note-de-synthese' ? 16 : current.type === 'qcm' ? 4 : 10}
           />
         </label>
 

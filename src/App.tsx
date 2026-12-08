@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnnalesView } from './components/AnnalesView';
 import { Dashboard } from './components/Dashboard';
 import { ExamView } from './components/ExamView';
 import { Library } from './components/Library';
+import { QrcKitView } from './components/QrcKitView';
 import { Sidebar, type View } from './components/Sidebar';
 import { StudyView } from './components/StudyView';
 import { StorageDialog } from './components/ui';
+import { ANNALES_2025_SOURCE } from './data/annales-2025';
+import { ANNALES_2026_SOURCE } from './data/annales-2026';
+import { KIT_QRC_SOURCE, kitSelection, type KitQrcMode } from './data/qrc-kit';
 import { listQuestions, listSessions } from './lib/repo';
-import type { Question, Session } from './lib/types';
+import type { AnnalesMode, AnnalesYear, Question, Session } from './lib/types';
 
 export default function App() {
   const [view, setView] = useState<View>('dashboard');
@@ -16,6 +21,9 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [storageOpen, setStorageOpen] = useState(false);
   const [studyTheme, setStudyTheme] = useState<string | null>(null);
+  const [annalesMode, setAnnalesMode] = useState<AnnalesMode | null>(null);
+  const [annalesYear, setAnnalesYear] = useState<AnnalesYear>('2026');
+  const [kitMode, setKitMode] = useState<KitQrcMode | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -36,11 +44,55 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [view]);
+  }, [view, annalesMode, kitMode]);
+
+  const standardQuestions = questions.filter(
+    (question) =>
+      question.source !== ANNALES_2026_SOURCE &&
+      question.source !== ANNALES_2025_SOURCE &&
+      question.source !== KIT_QRC_SOURCE,
+  );
+  const annalesQuestions = questions.filter(
+    (question) =>
+      question.source === ANNALES_2026_SOURCE || question.source === ANNALES_2025_SOURCE,
+  );
+  const annalesYearSource =
+    annalesYear === '2025' ? ANNALES_2025_SOURCE : ANNALES_2026_SOURCE;
+  const annalesYearQuestions = annalesQuestions.filter(
+    (question) => question.source === annalesYearSource,
+  );
+  const annalesCounts: Record<AnnalesYear, number> = {
+    '2025': annalesQuestions.filter((question) => question.source === ANNALES_2025_SOURCE)
+      .length,
+    '2026': annalesQuestions.filter((question) => question.source === ANNALES_2026_SOURCE)
+      .length,
+  };
+  const kitQuestions = questions.filter((question) => question.source === KIT_QRC_SOURCE);
+
+  const kitSelectionQuestions = kitMode ? kitSelection(kitQuestions, kitMode) : [];
+
+  const annalesSelection =
+    annalesMode === 'qcm'
+      ? annalesYearQuestions.filter((question) => question.type === 'qcm')
+      : annalesMode === 'qrc'
+        ? annalesYearQuestions.filter((question) => question.type === 'qrc')
+        : annalesYearQuestions;
 
   function navigate(next: View) {
     if (next === 'study') setStudyTheme(null);
+    setAnnalesMode(null);
+    setKitMode(null);
     setView(next);
+  }
+
+  function startAnnales(mode: AnnalesMode) {
+    setAnnalesMode(mode);
+    setView('annales');
+  }
+
+  function leaveAnnalesSession() {
+    setAnnalesMode(null);
+    setView('annales');
   }
 
   return (
@@ -79,7 +131,7 @@ export default function App() {
           <>
             {view === 'dashboard' ? (
               <Dashboard
-                questions={questions}
+                questions={standardQuestions}
                 sessions={sessions}
                 onStudy={(theme) => {
                   setStudyTheme(theme);
@@ -92,16 +144,56 @@ export default function App() {
             {view === 'study' ? (
               <StudyView
                 key={`study-${studyTheme ?? 'all'}`}
-                questions={questions}
+                questions={standardQuestions}
                 presetTheme={studyTheme}
                 onSaved={load}
                 onGoDashboard={() => setView('dashboard')}
               />
             ) : null}
 
+            {view === 'annales' && annalesMode ? (
+              <StudyView
+                key={`annales-${annalesYear}-${annalesMode}`}
+                questions={annalesSelection}
+                presetTheme={null}
+                annalesMode={annalesMode}
+                backLabel={`Retour aux annales ${annalesYear}`}
+                onExit={leaveAnnalesSession}
+                onSaved={load}
+                onGoDashboard={leaveAnnalesSession}
+              />
+            ) : null}
+
+            {view === 'annales' && !annalesMode ? (
+              <AnnalesView
+                questions={annalesYearQuestions}
+                year={annalesYear}
+                counts={annalesCounts}
+                onYearChange={setAnnalesYear}
+                onStart={startAnnales}
+              />
+            ) : null}
+
+            {view === 'qrc-kit' && kitMode ? (
+              <StudyView
+                key={`kit-${kitMode}`}
+                questions={kitSelectionQuestions}
+                presetTheme={null}
+                autoStart
+                backLabel="Retour au kit QRC"
+                onExit={() => setKitMode(null)}
+                onSaved={load}
+                onGoDashboard={() => setKitMode(null)}
+              />
+            ) : null}
+
+            {view === 'qrc-kit' && !kitMode ? (
+              <QrcKitView questions={kitQuestions} onStart={setKitMode} />
+            ) : null}
+
             {view === 'exam' ? (
               <ExamView
-                questions={questions}
+                questions={standardQuestions}
                 onSaved={load}
                 onGoDashboard={() => setView('dashboard')}
               />

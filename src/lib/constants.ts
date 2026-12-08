@@ -10,12 +10,15 @@ export const THEMES = [
   'Dette et déficit',
   'Union européenne',
   'Contrôle et évaluation',
+  'Environnement administratif',
   'Logique et raisonnement',
   'Culture numérique',
+  'Anglais',
   'Méthodologie',
 ];
 
 export const TYPE_LABELS: Record<QuestionType, string> = {
+  qcm: 'QCM',
   qrc: 'Question à réponse courte',
   'cas-pratique': 'Cas pratique',
   commentaire: 'Commentaire de texte',
@@ -38,6 +41,7 @@ export const EPREUVE_SHORT: Record<Epreuve, string> = {
 };
 
 export const QUESTION_TYPES: QuestionType[] = [
+  'qcm',
   'qrc',
   'cas-pratique',
   'commentaire',

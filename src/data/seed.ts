@@ -1,5 +1,8 @@
 import type { Question } from '../lib/types';
+import { ANNALES_2025_QUESTIONS } from './annales-2025';
+import { ANNALES_2026_QUESTIONS } from './annales-2026';
 import { EXAMPLES } from './examples';
+import { KIT_QRC_QUESTIONS } from './qrc-kit';
 import { FINANCES_QUESTIONS } from './seed-finances';
 import { LOGIQUE_QUESTIONS } from './seed-logique';
 import { NUMERIQUE_QUESTIONS } from './seed-numerique';
@@ -492,6 +495,9 @@ export const SEED_QUESTIONS: Question[] = [
   ...FINANCES_QUESTIONS,
   ...LOGIQUE_QUESTIONS,
   ...NUMERIQUE_QUESTIONS,
+  ...ANNALES_2026_QUESTIONS,
+  ...ANNALES_2025_QUESTIONS,
+  ...KIT_QRC_QUESTIONS,
 ].map((question) => ({
   ...question,
   example: question.example ?? EXAMPLES[question.id] ?? '',

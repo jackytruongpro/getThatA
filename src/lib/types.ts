@@ -1,6 +1,13 @@
 export type Epreuve = 'epreuve1' | 'epreuve2' | 'entrainement';
 
+/** Périmètre de révision choisi dans l’espace Annales. */
+export type AnnalesMode = 'all' | 'qcm' | 'qrc';
+
+/** Année du sujet d’annales sélectionné. */
+export type AnnalesYear = '2025' | '2026';
+
 export type QuestionType =
+  | 'qcm'
   | 'qrc'
   | 'cas-pratique'
   | 'commentaire'
@@ -22,6 +29,10 @@ export interface Question {
   explanation: string;
   /** Mise en situation concrète : un cas réel qui incarne la notion. */
   example?: string;
+  /** Rattachement à un sujet d’annales, par exemple « annales-2026 ». */
+  source?: string;
+  /** Illustration du sujet, servie depuis /public (chemin absolu). */
+  image?: string;
   bareme: number;
   createdAt?: string;
   updatedAt?: string;
@@ -35,6 +46,8 @@ export interface QuestionInput {
   expectedAnswer: string;
   explanation: string;
   example: string;
+  source?: string;
+  image?: string;
   bareme: number;
 }
 

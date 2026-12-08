@@ -36,6 +36,9 @@ export function Library({
   const [search, setSearch] = useState('');
   const [filterEpreuve, setFilterEpreuve] = useState<Epreuve | 'all'>('all');
   const [filterTheme, setFilterTheme] = useState<string>('all');
+  const [filterSource, setFilterSource] = useState<
+    'all' | 'standard' | 'annales-2026' | 'annales-2025' | 'kit-qrc'
+  >('all');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,18 +54,25 @@ export function Library({
       .filter((question) => {
         const matchesEpreuve = filterEpreuve === 'all' || question.epreuve === filterEpreuve;
         const matchesTheme = filterTheme === 'all' || question.theme === filterTheme;
+        const matchesSource =
+          filterSource === 'all' ||
+          (filterSource === 'standard'
+            ? question.source !== 'annales-2026' &&
+              question.source !== 'annales-2025' &&
+              question.source !== 'kit-qrc'
+            : question.source === filterSource);
         const matchesSearch =
           needle === '' ||
           `${question.statement} ${question.theme} ${question.expectedAnswer} ${question.example ?? ''}`
             .toLowerCase()
             .includes(needle);
-        return matchesEpreuve && matchesTheme && matchesSearch;
+        return matchesEpreuve && matchesTheme && matchesSource && matchesSearch;
       })
       .sort(
         (a, b) =>
           a.theme.localeCompare(b.theme, 'fr') || a.statement.localeCompare(b.statement, 'fr'),
       );
-  }, [questions, search, filterEpreuve, filterTheme]);
+  }, [questions, search, filterEpreuve, filterTheme, filterSource]);
 
   const selected = questions.find((question) => question.id === selectedId) ?? null;
 
@@ -85,6 +95,8 @@ export function Library({
       expectedAnswer: question.expectedAnswer,
       explanation: question.explanation,
       example: question.example ?? '',
+      source: question.source,
+      image: question.image ?? '',
       bareme: question.bareme,
     });
     setError(null);
@@ -236,6 +248,15 @@ export function Library({
           </label>
 
           <label className="field">
+            <span>Image (facultatif)</span>
+            <input
+              value={draft.image ?? ''}
+              onChange={(event) => setDraft({ ...draft, image: event.target.value })}
+              placeholder="/annales/q37-figures.png"
+            />
+          </label>
+
+          <label className="field">
             <span>Réponse attendue</span>
             <textarea
               rows={12}
@@ -305,6 +326,10 @@ export function Library({
             <span>Barème {formatScore(selected.bareme)} points</span>
           </p>
         </header>
+
+        {selected.image ? (
+          <img className="question-figure" src={selected.image} alt="Figure du sujet" />
+        ) : null}
 
         <section className="panel">
           <div className="panel-head">
@@ -390,6 +415,44 @@ export function Library({
         </select>
         <button type="button" className="btn btn--primary" onClick={openNew}>
           Nouvelle fiche
+        </button>
+      </div>
+
+      <div className="chips source-chips" role="group" aria-label="Filtrer par origine">
+        <button
+          type="button"
+          className={filterSource === 'all' ? 'chip is-active' : 'chip'}
+          onClick={() => setFilterSource('all')}
+        >
+          Toutes les fiches
+        </button>
+        <button
+          type="button"
+          className={filterSource === 'standard' ? 'chip is-active' : 'chip'}
+          onClick={() => setFilterSource('standard')}
+        >
+          Fiches de révision
+        </button>
+        <button
+          type="button"
+          className={filterSource === 'annales-2026' ? 'chip is-active' : 'chip'}
+          onClick={() => setFilterSource('annales-2026')}
+        >
+          Annales 2026
+        </button>
+        <button
+          type="button"
+          className={filterSource === 'annales-2025' ? 'chip is-active' : 'chip'}
+          onClick={() => setFilterSource('annales-2025')}
+        >
+          Annales 2025
+        </button>
+        <button
+          type="button"
+          className={filterSource === 'kit-qrc' ? 'chip is-active' : 'chip'}
+          onClick={() => setFilterSource('kit-qrc')}
+        >
+          Kit QRC
         </button>
       </div>
 

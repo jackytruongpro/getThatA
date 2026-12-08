@@ -885,6 +885,17 @@ textarea {
   margin-left: auto;
 }
 
+.question-figure {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin: 0 0 22px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
 .question-statement {
   font-family: var(--serif);
   font-size: clamp(19px, 2.4vw, 23px);
@@ -960,6 +971,228 @@ textarea {
 .panel--example {
   background: var(--accent-wash);
   border-color: #d7ded2;
+}
+
+/* -------------------------------- Annales --------------------------------- */
+
+.annales-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.annales-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  padding: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.annales-card:hover {
+  background: var(--accent-wash);
+  border-color: #d7ded2;
+  border-top-color: var(--accent);
+}
+
+.annales-count {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.annales-title {
+  font-family: var(--serif);
+  font-size: 19px;
+  margin-top: 4px;
+}
+
+.annales-note {
+  font-size: 12px;
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+.annales-cta {
+  margin-top: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.annales-group {
+  margin-top: 18px;
+}
+
+.annales-group:first-of-type {
+  margin-top: 0;
+}
+
+.annales-group h3 {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 4px;
+}
+
+.annales-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.annales-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.annales-row:last-child {
+  border-bottom: 0;
+}
+
+.annales-row p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.annales-num {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-chips {
+  margin: -6px 0 20px;
+}
+
+/* -------------------------------- Kit QRC -------------------------------- */
+
+.kit-plan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kit-step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 18px 18px 20px;
+}
+
+.kit-step-time {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kit-step h2 {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  margin: 8px 0 6px;
+}
+
+.kit-step p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.kit-template {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: kit;
+}
+
+.kit-block {
+  counter-increment: kit;
+  position: relative;
+  padding: 10px 0 10px 34px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.kit-block:last-child {
+  border-bottom: 0;
+}
+
+.kit-block::before {
+  content: counter(kit, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 11px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-block strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.kit-block span {
+  color: var(--ink-soft);
+}
+
+.kit-verbs {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.kit-verb {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.kit-confusions {
+  margin: 12px 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .kit-plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kit-plan {
+    grid-template-columns: 1fr;
+  }
 }
 
 .corrige-label {
@@ -1733,6 +1966,10 @@ textarea {
 
   .toolbar {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .annales-actions {
+    grid-template-columns: 1fr;
   }
 
   .toolbar input {

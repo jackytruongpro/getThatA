@@ -23,7 +23,7 @@ export const supabaseHost = supabaseUrl ? supabaseUrl.replace(/^https?:\/\//, ''
 
 const QUESTIONS_KEY = 'getthata.questions.v1';
 const SESSIONS_KEY = 'getthata.sessions.v1';
-const SEED_VERSION = 5;
+const SEED_VERSION = 8;
 const SEED_VERSION_KEY = 'getthata.seed.version';
 const REMOTE_SEED_VERSION_KEY = `getthata.remote-seed.version.${supabaseHost ?? 'default'}`;
 
@@ -58,6 +58,9 @@ function fail(context: string, error: SupabaseError): never {
     hint = ' Les tables sont absentes : exécutez le script supabase/schema.sql dans l’éditeur SQL de Supabase.';
   } else if (error.code === '42501') {
     hint = ' Les droits ou les politiques RLS refusent l’opération : vérifiez supabase/schema.sql.';
+  } else if (error.code === '42703') {
+    hint =
+      ' Une colonne manque dans la table questions (exemple, source ou image). Réexécutez supabase/schema.sql pour appliquer les migrations.';
   } else if (error.code === '23514') {
     hint =
       ' Une valeur ne respecte pas les contraintes de la base. Réexécutez supabase/schema.sql pour mettre à jour les contraintes (épreuve « entrainement », type « test-logique »).';
@@ -78,6 +81,8 @@ interface QuestionRow {
   expected_answer: string;
   explanation: string | null;
   example: string | null;
+  source: string | null;
+  image: string | null;
   bareme: number | string;
   created_at: string;
   updated_at: string;
@@ -117,6 +122,8 @@ function toQuestion(row: QuestionRow): Question {
     expectedAnswer: row.expected_answer,
     explanation: row.explanation ?? '',
     example: row.example ?? '',
+    source: row.source ?? undefined,
+    image: row.image ?? undefined,
     bareme: Number(row.bareme),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -161,6 +168,8 @@ function questionPayload(input: QuestionInput) {
     expected_answer: input.expectedAnswer,
     explanation: input.explanation,
     example: input.example,
+    source: input.source ?? null,
+    image: input.image ?? '',
     bareme: input.bareme,
   };
 }
@@ -174,6 +183,8 @@ function seedRow(question: Question) {
     expected_answer: question.expectedAnswer,
     explanation: question.explanation,
     example: question.example ?? '',
+    source: question.source ?? null,
+    image: question.image ?? '',
     bareme: question.bareme,
   };
 }

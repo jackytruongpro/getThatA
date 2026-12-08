@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-label="Trois triangles : 4 et 6 donnent 32 avec 6 en bas ; 11 et 9 donnent 43 avec 6 ; 3 et 10 avec 4 en bas, nombre manquant">
+  <style>
+    .t { fill: none; stroke: #2b2b2b; stroke-width: 2; }
+    .n { font-family: Georgia, 'Times New Roman', serif; font-size: 20px; fill: #1c1c1c; }
+    .q { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; fill: #1c1c1c; }
+  </style>
+
+  <g transform="translate(10,10)">
+    <text class="n" x="46" y="60" text-anchor="middle">4</text>
+    <text class="n" x="126" y="60" text-anchor="middle">6</text>
+    <polygon class="t" points="86,20 36,140 136,140" />
+    <text class="n" x="86" y="115" text-anchor="middle">32</text>
+    <text class="n" x="86" y="170" text-anchor="middle">6</text>
+  </g>
+
+  <g transform="translate(180,10)">
+    <text class="n" x="46" y="60" text-anchor="middle">11</text>
+    <text class="n" x="126" y="60" text-anchor="middle">9</text>
+    <polygon class="t" points="86,20 36,140 136,140" />
+    <text class="n" x="86" y="115" text-anchor="middle">43</text>
+    <text class="n" x="86" y="170" text-anchor="middle">6</text>
+  </g>
+
+  <g transform="translate(350,10)">
+    <text class="n" x="46" y="60" text-anchor="middle">3</text>
+    <text class="n" x="126" y="60" text-anchor="middle">10</text>
+    <polygon class="t" points="86,20 36,140 136,140" />
+    <text class="q" x="86" y="115" text-anchor="middle">?</text>
+    <text class="n" x="86" y="170" text-anchor="middle">4</text>
+  </g>
+</svg>

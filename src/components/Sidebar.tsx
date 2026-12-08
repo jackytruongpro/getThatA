@@ -1,10 +1,12 @@
 import { storageMode } from '../lib/repo';
 
-export type View = 'dashboard' | 'study' | 'exam' | 'library';
+export type View = 'dashboard' | 'study' | 'qrc-kit' | 'annales' | 'exam' | 'library';
 
 const NAV: Array<{ id: View; label: string; hint: string }> = [
   { id: 'dashboard', label: 'Tableau de bord', hint: 'Progression' },
   { id: 'study', label: 'Réviser par thème', hint: 'Sessions courtes' },
+  { id: 'qrc-kit', label: 'Kit QRC', hint: 'Méthode express 2 h' },
+  { id: 'annales', label: 'Annales', hint: 'Sujets 2025 & 2026' },
   { id: 'exam', label: 'Examen blanc', hint: 'Option Finances publiques' },
   { id: 'library', label: 'Fiches', hint: 'Corrigés & méthode' },
 ];
